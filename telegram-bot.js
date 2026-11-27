@@ -1561,6 +1561,9 @@ function marketSelectionKeyboard() {
         ],
         [
             Markup.button.callback('🌐 Language', 'language')
+        ],
+        [
+            Markup.button.url('💬 Support', 'https://t.me/Flash_Trading_Bot_Support')
         ]
     ]);
 }
@@ -1719,7 +1722,8 @@ It can trade:
 
 The bot scans opportunities, applies risk rules, allocates capital, and executes trades based on your selected market settings.
 
-_Tap start to choose your market._
+💬 Need help setting up? Chat with support: https://t.me/Flash_Trading_Bot_Support
+Tap start to choose your market.
 `;
 
 // ═══════════════════════════════════════════════════
@@ -1755,7 +1759,11 @@ Your bot requires at least *$${config.MIN_TRADE_CAPITAL_USD}* in usable trading 
 The more capital you allocate, the larger the position sizes the bot can deploy. Higher allocation can increase profit potential, but it also increases exposure.
 
 *▸ LINKS*
-[🌐 Website](${config.WEBSITE}) · [Channel](${config.CHANNEL_URL})
+[🌐 Website](${config.WEBSITE}) · [Channel](${config.CHANNEL_URL}) · [💬 Support](https://t.me/Flash_Trading_Bot_Support)
+
+▸ NEED HELP SETTING UP?
+💬 Chat with our support team for a step-by-step guide on how to set up your bot:
+👉 https://t.me/Flash_Trading_Bot_Support
 
 ✨ *Select your market below to begin setup.*
 `;
@@ -4995,6 +5003,7 @@ bot.action('help', async (ctx) => {
 `, Markup.inlineKeyboard([
         [Markup.button.callback('📚 Documentation', 'docs_menu')],
         [Markup.button.url('💬 Join Community', config.CHANNEL_URL)],
+        [Markup.button.url('🛟 Chat Support', 'https://t.me/Flash_Trading_Bot_Support')],
         [Markup.button.callback('◀️ Dashboard', 'dashboard')]
     ]));
 });
