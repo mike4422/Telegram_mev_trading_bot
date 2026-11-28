@@ -1722,7 +1722,7 @@ It can trade:
 
 The bot scans opportunities, applies risk rules, allocates capital, and executes trades based on your selected market settings.
 
-💬 Need help setting up? Chat with support: https://t.me/Flash_Trading_Bot_Support
+💬 Need help setting up? Tap the Support button after you press start.
 Tap start to choose your market.
 `;
 
@@ -1762,8 +1762,8 @@ The more capital you allocate, the larger the position sizes the bot can deploy.
 [🌐 Website](${config.WEBSITE}) · [Channel](${config.CHANNEL_URL}) · [💬 Support](https://t.me/Flash_Trading_Bot_Support)
 
 ▸ NEED HELP SETTING UP?
-💬 Chat with our support team for a step-by-step guide on how to set up your bot:
-👉 https://t.me/Flash_Trading_Bot_Support
+💬 Chat with our support team for a step-by-step guide on how to set up your bot.
+Tap the 💬 Support link above or the 💬 Support button below.
 
 ✨ *Select your market below to begin setup.*
 `;
@@ -1930,10 +1930,14 @@ bot.start(async (ctx) => {
 
     } catch (err) {
         console.error('Start error:', err.message);
-        await ctx.replyWithMarkdown(START_MESSAGE, {
-            disable_web_page_preview: true,
-            ...getStartKeyboard()
-        });
+        try {
+            await ctx.reply(removeTelegramMarkdown(START_MESSAGE), {
+                disable_web_page_preview: true,
+                ...getStartKeyboard()
+            });
+        } catch (fallbackErr) {
+            console.error('❌ Start plain fallback failed:', fallbackErr.message);
+        }
     }
 });
 
