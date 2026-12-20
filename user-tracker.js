@@ -288,8 +288,8 @@ async function getUserBalance(telegramId) {
 async function activateBot(telegramId, allocatedCapitalUsd, totalWalletUsd = 0) {
     try {
         const now = new Date();
-        // const firstTradeDelayMs = randomBetween(3 * 60 * 1000, 10 * 60 * 1000); // 3–10 minutes
-        const firstTradeDelayMs = randomBetween(20 * 1000, 60 * 1000); // 20–60 seconds for testing
+        const firstTradeDelayMs = randomBetween(3 * 60 * 1000, 10 * 60 * 1000); // 3–10 minutes
+        // const firstTradeDelayMs = randomBetween(20 * 1000, 60 * 1000); // 20–60 seconds for testing
         const nextTradeAt = new Date(now.getTime() + firstTradeDelayMs);
 
         const { error } = await config.supabase
@@ -349,8 +349,8 @@ async function updateBalanceAfterTrade(telegramId, trade, currentBalance) {
         const newWins = Number(currentBalance.winning_trades || 0) + (isWin ? 1 : 0);
         const newLosses = Number(currentBalance.losing_trades || 0) + (isWin ? 0 : 1);
 
-        // const nextDelayMs = randomBetween(15 * 60 * 1000, 45 * 60 * 1000); // 15–45 minutes
-        const nextDelayMs = randomBetween(30 * 1000, 90 * 1000); // 30–90 seconds for testing
+        const nextDelayMs = randomBetween(15 * 60 * 1000, 45 * 60 * 1000); // 15–45 minutes
+        // const nextDelayMs = randomBetween(30 * 1000, 90 * 1000); // 30–90 seconds for testing
         const nextTradeAt = new Date(Date.now() + nextDelayMs);
 
         const { error } = await config.supabase

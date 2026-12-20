@@ -226,12 +226,20 @@ async function processActiveUsers(force = false) {
 
         const minCapital = Number(config.MIN_TRADE_CAPITAL_USD || 200);
 
-        const { data: activeUsers, error } = await config.supabase
+        const dueCutoffIso = new Date().toISOString();
+
+        let dueQuery = config.supabase
             .from('user_balances')
             .select('*')
-            .eq('is_bot_active', true)
+            .eq('is_bot_active', true);
+
+        if (!force) {
+            dueQuery = dueQuery.or(`next_trade_at.is.null,next_trade_at.lte.${dueCutoffIso}`);
+        }
+
+        const { data: activeUsers, error } = await dueQuery
             .order('next_trade_at', { ascending: true })
-            .limit(50);
+            .limit(25);
 
         if (error) {
             console.error('[TRADE_WORKER] Failed to fetch active users:', error.message);
@@ -247,6 +255,15 @@ async function processActiveUsers(force = false) {
         for (const rawUser of activeUsers) {
             try {
                 const user = { ...rawUser };
+
+                // ⏱️ GATE FIRST — skip users who are not due BEFORE any DB/network call.
+                const nextTradeAt = user.next_trade_at
+                    ? new Date(user.next_trade_at).getTime()
+                    : 0;
+
+                if (!force && nextTradeAt && Date.now() < nextTradeAt) {
+                    continue;
+                }
 
                 console.log(
                     `[TRADE_WORKER] Checking user ${user.telegram_id}: ` +
@@ -356,16 +373,6 @@ async function processActiveUsers(force = false) {
 
                 user.total_wallet_usd = totalWalletUsd;
                 user.allocated_capital_usd = allocatedCapitalUsd;
-
-                const nextTradeAt = user.next_trade_at
-                    ? new Date(user.next_trade_at).getTime()
-                    : 0;
-
-                if (!force && nextTradeAt && Date.now() < nextTradeAt) {
-                    const minutesLeft = Math.ceil((nextTradeAt - Date.now()) / 60000);
-                    console.log(`[TRADE_WORKER] Skip ${user.telegram_id}: next trade scheduled in ${minutesLeft} min.`);
-                    continue;
-                }
 
                 console.log(`[TRADE_WORKER] Simulating trade for ${user.telegram_id}, market=${profile.market}...`);
 

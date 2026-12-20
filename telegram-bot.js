@@ -7347,13 +7347,10 @@ bot.catch(async (err, ctx) => {
 function ensureTradeWorkerStarted(reason) {
     try {
         console.log(`[BOOT] ensureTradeWorkerStarted called: ${reason}`);
-
         if (typeof startTradeWorker !== 'function') {
             throw new Error('startTradeWorker is not a function. Check trade-worker.js exports.');
         }
-
         startTradeWorker(bot);
-
         console.log(`[BOOT] ensureTradeWorkerStarted completed: ${reason}`);
     } catch (err) {
         console.error(`❌ [BOOT] Failed to ensure trade worker (${reason}):`, err);
