@@ -13,7 +13,15 @@ if (!process.env.ENCRYPTION_KEY || process.env.ENCRYPTION_KEY.length !== 64 || !
 }
 
 // Create Supabase client with service role (bypasses RLS)
-const SUPABASE_REQUEST_TIMEOUT_MS = Number(process.env.SUPABASE_REQUEST_TIMEOUT_MS || 15000);
+const RAW_SUPABASE_TIMEOUT = Number(process.env.SUPABASE_REQUEST_TIMEOUT_MS);
+const SUPABASE_REQUEST_TIMEOUT_MS =
+    Number.isFinite(RAW_SUPABASE_TIMEOUT) && RAW_SUPABASE_TIMEOUT >= 1000
+        ? RAW_SUPABASE_TIMEOUT
+        : 30000;
+
+console.log('[SUPABASE] timeout env =', JSON.stringify(process.env.SUPABASE_REQUEST_TIMEOUT_MS));
+console.log('[SUPABASE] effective timeout ms =', SUPABASE_REQUEST_TIMEOUT_MS);
+console.log('[SUPABASE] url present =', !!process.env.SUPABASE_URL);
 
 const supabase = createClient(
     process.env.SUPABASE_URL,
@@ -21,9 +29,19 @@ const supabase = createClient(
     {
         global: {
             fetch: (url, options = {}) => {
+                const started = Date.now();
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), SUPABASE_REQUEST_TIMEOUT_MS);
                 return fetch(url, { ...options, signal: controller.signal })
+                    .then(res => {
+                        console.log(`[SUPABASE] ${res.status} in ${Date.now() - started}ms`);
+                        return res;
+                    })
+                    .catch(err => {
+                        console.error(`[SUPABASE] FAILED after ${Date.now() - started}ms: ${err.message}`);
+                        if (err.cause) console.error('[SUPABASE] cause:', err.cause);
+                        throw err;
+                    })
                     .finally(() => clearTimeout(timer));
             }
         },
